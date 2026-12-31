@@ -1,11 +1,23 @@
-# Hướng dẫn build và cài đặt `hcp` trên Linux
+# Hướng dẫn cài đặt và build `hcp`
 
 Bản build tùy biến từ Tailscale gồm các thay đổi:
 - Ghi đè `User-Agent` thành `curl/8.5.0` trên các HTTP client của daemon/CLI (control plane, `/ts2021`, `ts2021` Noise HTTP/2, DERP, netcheck, dnsfallback, DoH, captive portal, logtail, ACME, clientupdate, OAuth/identity federation, AWS IMDS, debug).
 - Ép handshake WireGuard chuẩn `148` byte (`peerUsesHybridHandshakes` trả `false` tại `ipn/ipnlocal/node_backend.go`) để tương thích với các peer cũ (vd `1.98.x`) khi Headscale báo `Cap >= 152`.
 - Tách riêng binary/service/state/socket (`hcp`, `hcp-cli`, `hcp.service`, `/var/lib/hcp`, `/run/hcp/hcp.sock`) để không xung đột với `tailscaled`.
 
-> Lưu ý: không commit/push hai file binary `hcp`, `hcp-cli` (lớn ~77 MB) lên GitHub.
+## 0. Cài nhanh bằng 1 lệnh (từ GitHub Releases)
+
+- **Linux / macOS:**
+  ```bash
+  curl -fsSL https://raw.githubusercontent.com/hiunguyn/hcp-cli/main/install.sh | sudo sh
+  ```
+- **Windows (PowerShell Run as Administrator):**
+  ```powershell
+  irm https://raw.githubusercontent.com/hiunguyn/hcp-cli/main/install.ps1 | iex
+  ```
+  *(Có thể truyền biến `HCP_LOGIN_SERVER=https://...`, `HCP_AUTHKEY=...`, `HCP_HOSTNAME=...`, `HCP_VERSION=v...` trước khi chạy để tự đăng nhập luôn.)*
+
+> Lưu ý nếu tự build: không commit/push hai file binary `hcp`, `hcp-cli` lên GitHub.
 
 ## 1. Yêu cầu
 

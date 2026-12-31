@@ -1,0 +1,127 @@
+name: Build & Release HCP
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (default: latest)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build (${{ matrix.os }}/${{ matrix.arch }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: linux
+            arch: amd64
+            ext: ""
+          - os: linux
+            arch: arm64
+            ext: ""
+          - os: windows
+            arch: amd64
+            ext: ".exe"
+          - os: windows
+            arch: arm64
+            ext: ".exe"
+          - os: darwin
+            arch: amd64
+            ext: ""
+          - os: darwin
+            arch: arm64
+            ext: ""
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Cache Tailscale Go toolchain and build cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/tsgo
+            ~/go/pkg/mod
+            ~/.cache/go-build
+          key: tsgo-${{ runner.os }}-${{ matrix.os }}-${{ matrix.arch }}-${{ hashFiles('go.sum', 'go.toolchain.rev') }}
+          restore-keys: |
+            tsgo-${{ runner.os }}-${{ matrix.os }}-${{ matrix.arch }}-
+
+      - name: Build hcp and hcp-cli
+        run: |
+          mkdir -p dist
+          CGO_ENABLED=0 GOOS="${{ matrix.os }}" GOARCH="${{ matrix.arch }}" \
+            ./tool/go build -trimpath -ldflags="-s -w" \
+            -o "dist/hcp-${{ matrix.os }}-${{ matrix.arch }}${{ matrix.ext }}" ./cmd/tailscaled
+          CGO_ENABLED=0 GOOS="${{ matrix.os }}" GOARCH="${{ matrix.arch }}" \
+            ./tool/go build -trimpath -ldflags="-s -w" \
+            -o "dist/hcp-cli-${{ matrix.os }}-${{ matrix.arch }}${{ matrix.ext }}" ./cmd/tailscale
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: hcp-${{ matrix.os }}-${{ matrix.arch }}
+          path: dist/*
+
+  release:
+    name: Publish Release
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: hcp-*
+          merge-multiple: true
+          path: dist
+
+      - name: Generate checksums
+        run: |
+          cd dist
+          sha256sum hcp-* > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          if [ "${{ github.ref_type }}" = "tag" ]; then
+            TAG="${{ github.ref_name }}"
+          elif [ -n "$INPUT_TAG" ]; then
+            TAG="$INPUT_TAG"
+          else
+            TAG="latest"
+          fi
+
+          NOTES="HCP binaries (Linux, Windows, macOS) built from commit ${GITHUB_SHA}."
+
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            if [ "$TAG" = "latest" ]; then
+              gh api -X PATCH "repos/$GITHUB_REPOSITORY/git/refs/tags/latest" \
+                -f sha="$GITHUB_SHA" -F force=true
+            fi
+            gh release upload "$TAG" dist/* --repo "$GITHUB_REPOSITORY" --clobber
+            gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --latest --notes "$NOTES"
+          else
+            gh release create "$TAG" dist/* \
+              --repo "$GITHUB_REPOSITORY" \
+              --target "$GITHUB_SHA" \
+              --title "hcp $TAG" \
+              --notes "$NOTES" \
+              --latest
+          fi
