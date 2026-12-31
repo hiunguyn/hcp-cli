@@ -293,6 +293,9 @@ func init() {
 // userAgent returns the User-Agent header value. It includes the package name,
 // the module version (if available), and the c.UserAgent value (if set).
 func (c *Client) userAgent() string {
+	if c.UserAgent == "curl/8.5.0" {
+		return c.UserAgent
+	}
 	ua := "golang.org/x/crypto/acme"
 	if packageVersion != "" {
 		ua += "@" + packageVersion

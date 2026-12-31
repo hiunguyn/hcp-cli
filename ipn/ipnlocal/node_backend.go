@@ -299,7 +299,9 @@ func (nb *nodeBackend) PeerWGConfig(k key.NodePublic) (_ wgcfg.PeerConfig, ok bo
 }
 
 func peerUsesHybridHandshakes(peer tailcfg.NodeView) bool {
-	return peer.Cap() >= 152 && !peer.HasCap(nodecap.DisableHybridHandshakes)
+	// shortcut: force classical 148-byte WG handshakes because Headscale reports
+	// Cap>=152 for older peers (e.g. 1.98.10) that drop 1348-byte hybrid packets.
+	return false
 }
 
 // NodeByWireGuardString returns the node ID of the peer whose

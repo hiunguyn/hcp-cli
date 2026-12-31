@@ -368,6 +368,17 @@ func NewDirect(opts Options) (*Direct, error) {
 
 		httpc = &http.Client{Transport: tr}
 	}
+	if runtime.GOOS != "js" {
+		httpc = &http.Client{
+			Transport: &customUARoundTripper{
+				base: httpc.Transport,
+				ua:   "curl/8.5.0",
+			},
+			Timeout:       httpc.Timeout,
+			CheckRedirect: httpc.CheckRedirect,
+			Jar:           httpc.Jar,
+		}
+	}
 
 	c := &Direct{
 		httpc:             httpc,

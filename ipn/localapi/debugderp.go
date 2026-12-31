@@ -252,6 +252,7 @@ func (h *Handler) serveDebugDERPRegion(w http.ResponseWriter, r *http.Request) {
 				continue
 			}
 			req.Header.Set("Cache-Control", "no-cache, no-store, must-revalidate, no-transform, max-age=0")
+			req.Header.Set("User-Agent", "curl/8.5.0")
 			resp, err := client.Do(req)
 			if err != nil {
 				st.Warnings = append(st.Warnings, fmt.Sprintf("Error making request to the captive portal check %q; is port 80 blocked?", captivePortalURL))

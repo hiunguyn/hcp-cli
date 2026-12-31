@@ -1432,7 +1432,7 @@ func LatestPackages(track string) (*TrackPackages, error) {
 	if err != nil {
 		return nil, fmt.Errorf("fetching latest tailscale version: %w", err)
 	}
-	req.Header.Set("User-Agent", fmt.Sprintf("Tailscale/%s (%s; %s)", version.Short(), runtime.GOOS, runtime.GOARCH))
+	req.Header.Set("User-Agent", "curl/8.5.0")
 	// distsignScheme returns "" on platforms that do not download packages via
 	// distsign so those builds do not link clientupdate/distsign and its
 	// embedded root keys (see clientupdate_not_downloads.go).

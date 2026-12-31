@@ -602,6 +602,7 @@ func (c *Client) connectLocked(ctx context.Context, caller string, upgradeWebsoc
 	}
 	req.Header.Set("Upgrade", "DERP")
 	req.Header.Set("Connection", "Upgrade")
+	req.Header.Set("User-Agent", "curl/8.5.0")
 	if !idealNodeInRegion && reg != nil {
 		// This is purely informative for now (2024-07-06) for stats:
 		req.Header.Set(derp.IdealNodeHeader, reg.Nodes[0].Name)

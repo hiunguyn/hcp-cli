@@ -5329,6 +5329,7 @@ func (b *LocalBackend) pingPeerAPI(ctx context.Context, ip netip.Addr) (peer tai
 	if err != nil {
 		return zero, "", err
 	}
+	outReq.Header.Set("User-Agent", "curl/8.5.0")
 	tr := b.Dialer().PeerAPITransport()
 	res, err := tr.RoundTrip(outReq)
 	if err != nil {

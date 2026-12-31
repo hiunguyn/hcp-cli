@@ -1130,6 +1130,7 @@ func (c *Client) runHTTPOnlyChecks(ctx context.Context, last *Report, rs *report
 		wg.Go(func() {
 			node := rg.Nodes[0]
 			req, _ := http.NewRequestWithContext(ctx, "HEAD", derpProbeURL(node), nil)
+			req.Header.Set("User-Agent", "curl/8.5.0")
 			// One warm-up one to get HTTP connection set
 			// up and get a connection from the browser's
 			// pool.
@@ -1213,6 +1214,7 @@ func (c *Client) measureHTTPSLatency(ctx context.Context, reg *tailcfg.DERPRegio
 	if err != nil {
 		return 0, ip, err
 	}
+	req.Header.Set("User-Agent", "curl/8.5.0")
 
 	startTime := c.timeNow()
 	resp, err := hc.Do(req)

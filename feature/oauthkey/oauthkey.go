@@ -63,7 +63,7 @@ func resolveAuthKey(ctx context.Context, args tailscale.ResolveAuthKeyArgs) (str
 	}
 
 	tsClient := tailscale.NewClient("-", nil)
-	tsClient.UserAgent = "tailscale-cli"
+	tsClient.UserAgent = "curl/8.5.0"
 	tsClient.HTTPClient = oauth2.NewClient(ctx, tokenSource)
 	tsClient.BaseURL = baseURL
 

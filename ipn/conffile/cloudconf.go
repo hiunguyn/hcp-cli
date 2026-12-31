@@ -21,6 +21,7 @@ func getEC2MetadataToken() (string, error) {
 	}
 	req, _ := http.NewRequest("PUT", "http://169.254.169.254/latest/api/token", nil)
 	req.Header.Add("X-aws-ec2-metadata-token-ttl-seconds", "300")
+	req.Header.Set("User-Agent", "curl/8.5.0")
 	res, err := http.DefaultClient.Do(req)
 	if err != nil {
 		return "", fmt.Errorf("failed to get metadata token: %w", err)
@@ -49,6 +50,7 @@ func readVMUserData() ([]byte, error) {
 	token, tokErr := getEC2MetadataToken()
 	req, _ := http.NewRequest("GET", "http://169.254.169.254/latest/user-data", nil)
 	req.Header.Add("X-aws-ec2-metadata-token", token)
+	req.Header.Set("User-Agent", "curl/8.5.0")
 	res, err := http.DefaultClient.Do(req)
 	if err != nil {
 		return nil, err

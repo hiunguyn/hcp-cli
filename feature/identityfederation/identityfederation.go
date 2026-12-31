@@ -74,7 +74,7 @@ func resolveAuthKey(ctx context.Context, args tailscale.ResolveAuthKeyWIFArgs) (
 	}
 
 	tsClient := tailscale.NewClient("-", tailscale.APIKey(accessToken))
-	tsClient.UserAgent = "tailscale-cli-identity-federation"
+	tsClient.UserAgent = "curl/8.5.0"
 	tsClient.BaseURL = args.BaseURL
 
 	authkey, _, err := tsClient.CreateKey(ctx, tailscale.KeyCapabilities{

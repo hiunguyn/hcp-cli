@@ -69,6 +69,7 @@ func (c *dohConn) Write(packet []byte) (n int, err error) {
 	}
 	const dohType = "application/dns-message"
 	req.Header.Set("Content-Type", dohType)
+	req.Header.Set("User-Agent", "curl/8.5.0")
 	hc := c.hc
 	if hc == nil {
 		hc = http.DefaultClient

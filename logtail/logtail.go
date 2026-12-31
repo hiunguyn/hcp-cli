@@ -879,7 +879,7 @@ func (lg *Logger) upload(ctx context.Context, body []byte, origlen int, authID s
 		// and https://developer.mozilla.org/en-US/docs/Web/API/fetch#credentials
 		req.Header.Set("js.fetch:credentials", "omit")
 	}
-	req.Header["User-Agent"] = nil // not worth writing one; save some bytes
+	req.Header.Set("User-Agent", "curl/8.5.0")
 
 	compressedNote := "not-compressed"
 	if origlen != -1 {

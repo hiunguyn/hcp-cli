@@ -194,8 +194,28 @@ func NewClient(opts ClientOpts) (*Client, error) {
 		return np.dial(ctx)
 	}
 
-	np.Client = &http.Client{Transport: tr}
+	np.Client = &http.Client{Transport: uaRoundTripper{base: tr, ua: "curl/8.5.0"}}
 	return np, nil
+}
+
+type uaRoundTripper struct {
+	base http.RoundTripper
+	ua   string
+}
+
+func (rt uaRoundTripper) RoundTrip(req *http.Request) (*http.Response, error) {
+	reqCopy := req.Clone(req.Context())
+	if reqCopy.Header == nil {
+		reqCopy.Header = make(http.Header)
+	}
+	reqCopy.Header.Set("User-Agent", rt.ua)
+	return rt.base.RoundTrip(reqCopy)
+}
+
+func (rt uaRoundTripper) CloseIdleConnections() {
+	if ci, ok := rt.base.(interface{ CloseIdleConnections() }); ok {
+		ci.CloseIdleConnections()
+	}
 }
 
 // Close closes all the underlying noise connections.

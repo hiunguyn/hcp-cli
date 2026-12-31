@@ -226,6 +226,7 @@ func checkDerp(ctx context.Context, derpRegion string) (err error) {
 	if err != nil {
 		return fmt.Errorf("create derp map request: %w", err)
 	}
+	req.Header.Set("User-Agent", "curl/8.5.0")
 	res, err := http.DefaultClient.Do(req)
 	if err != nil {
 		return fmt.Errorf("fetch derp map failed: %w", err)

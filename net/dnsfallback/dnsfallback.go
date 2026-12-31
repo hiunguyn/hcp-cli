@@ -172,6 +172,7 @@ func bootstrapDNSMap(ctx context.Context, serverName string, serverIP netip.Addr
 	if err != nil {
 		return nil, err
 	}
+	req.Header.Set("User-Agent", "curl/8.5.0")
 	dm := make(dnsMap)
 	res, err := c.Do(req)
 	if err != nil {

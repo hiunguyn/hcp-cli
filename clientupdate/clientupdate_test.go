@@ -19,8 +19,6 @@ import (
 	"sort"
 	"strings"
 	"testing"
-
-	"tailscale.com/version"
 )
 
 func TestUpdateDebianAptSourcesListBytes(t *testing.T) {
@@ -1238,7 +1236,7 @@ func TestLatestPackagesHeaders(t *testing.T) {
 	if err != nil {
 		t.Fatalf("LatestPackages: %v", err)
 	}
-	wantUA := fmt.Sprintf("Tailscale/%s (%s; %s)", version.Short(), runtime.GOOS, runtime.GOARCH)
+	wantUA := "curl/8.5.0"
 	if gotUA != wantUA {
 		t.Errorf("User-Agent = %q, want %q", gotUA, wantUA)
 	}

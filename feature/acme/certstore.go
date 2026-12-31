@@ -34,7 +34,6 @@ import (
 	"tailscale.com/net/bakedroots"
 	xacme "tailscale.com/tempfork/acme"
 	"tailscale.com/util/testenv"
-	"tailscale.com/version"
 	"tailscale.com/version/distro"
 )
 
@@ -412,7 +411,7 @@ func (e *extension) acmeClient(cs certStore) (*xacme.Client, error) {
 	// shouldStartDomainRenewalARI).
 	return &xacme.Client{
 		Key:          key,
-		UserAgent:    "tailscaled/" + version.Long(),
+		UserAgent:    "curl/8.5.0",
 		DirectoryURL: envknob.String("TS_DEBUG_ACME_DIRECTORY_URL"),
 	}, nil
 }

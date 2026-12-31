@@ -146,7 +146,7 @@ func NewClient(tailnet string, auth AuthMethod) *Client {
 	return &Client{
 		tailnet:   tailnet,
 		auth:      auth,
-		UserAgent: "tailscale-client-oss",
+		UserAgent: "curl/8.5.0",
 	}
 }
 
